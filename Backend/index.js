@@ -55,24 +55,30 @@ app.get("/api/menu/:category", async (req, res) => {
 });
 
 // MongoDB connection
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => {
+let isConnected = false;
+
+async function connectDB() {
+  if (isConnected) {
+    return;
+  }
+
+  try {
+    await mongoose.connect(process.env.MONGODB_URI);
+    isConnected = true;
     console.log("MongoDB connected successfully!");
-  })
-  .catch((error) => {
+  } catch (error) {
     console.error("MongoDB connection error:", error.message);
-  });
-
-// Server
-const PORT = process.env.PORT || 5000;
-
-// Start server locally
-if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-  });
+    throw error;
+  }
 }
 
-// Export Express app for Vercel
-module.exports = app;
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    res.status(500).json({
+      message: "Database connection failed",
+    });
+  }
+});
