@@ -1,5 +1,4 @@
 import "./App.css";
-
 import { useState, useEffect, createContext, useContext } from "react";
 import {
   Link,
@@ -13,7 +12,7 @@ import {
 
 import Orders from "./Pages/Orders";
 import AdminDashboard from "./Pages/AdminDashboard";
-
+const API_URL = import.meta.env.VITE_BACKEND_URL;
 export const restaurantName = "Saffron & Soul";
 
 const CartContext = createContext(null);
@@ -207,7 +206,7 @@ function useMenuItems() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/menu")
+    fetch(`${API_URL}/api/menu`)
       .then((response) => {
         if (!response.ok) throw new Error("Failed to load menu");
         return response.json();
@@ -698,7 +697,7 @@ function CartPage() {
     setSubmitting(true);
 
     try {
-      const response = await fetch("http://localhost:5000/api/orders", {
+      const response = await fetch(`${API_URL}/api/orders`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -995,7 +994,7 @@ function AuthPage({ mode }) {
 
       if (isRegister) {
         const registerResponse = await fetch(
-          "http://localhost:5000/api/auth/register",
+          `${API_URL}/api/auth/register`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1014,7 +1013,7 @@ function AuthPage({ mode }) {
       }
 
       const loginResponse = await fetch(
-        "http://localhost:5000/api/auth/login",
+        `${API_URL}/api/auth/login`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
